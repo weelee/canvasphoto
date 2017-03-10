@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HTML5 Canvas Image Manipulation</title>
+  <meta name="MobileOptimized" content="width" />
+  <meta name="HandheldFriendly" content="true" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+@import url('https://fonts.googleapis.com/css?family=Questrial');
+
+html,
+html *
+{
+  box-sizing: border-box;
+}
+
+body
+{
+  margin: 0;
+  font-family: 'Questrial', Arial, Helvetica, sans-serif;
+}
+
+label
+{
+  font-weight: bold;
+}
+
+input
+{
+  font-size: 14px;
+  font-family: monospace;
+  color: #50575a;
+  border-style: none;
+  border-color: #a0a7af;
+  border-width: 2px;
+  border-bottom-style: dotted;
+}
+
+.fillheight
+{
+  position: absolute;
+  width: 100%;
+  min-height: 100%;
+  padding-bottom: 70px;
+  height: auto;
+}
+
+.abs-topleft
+{
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.abs-deadcentre
+{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.fullwidth
+{
+  width: 100%;
+}
+
+.header,
+.content
+{
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  padding: 0 15px;
+}
+
+.header
+{
+  border-bottom-style: dotted;
+  border-bottom-width: 1px;
+  border-bottom-color: #d0d7df;
+}
+
+.container-img
+{
+  position: relative;
+  overflow: hidden;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #d0d7df;
+}
+
+.guide-img
+{
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: 50% 0%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.input-hidden
+{
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: -1;
+}
+
+.btn-block
+{
+  display: block;
+  padding: 10px 12px;
+  background-color: #2351a0;
+  color: #fff;
+  font-weight: bold;
+}
+
+.btn-block:hover
+{
+  background-color: #3371c0;
+}
+
+.canvas-img
+{
+  display: block;
+  margin: 0 auto;
+}
+
+.form-group
+{
+  margin-bottom: 10px;
+}
+
+.text-center
+{
+  text-align: center;
+}
+
+.faded
+{
+  color: #a0a5a7;
+}
+
+.footer
+{
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.hide
+{
+  display: none !important;
+}
+
+.preload-img
+{
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: -99999;
+  opacity: 0.01;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.h-flip-centre
+{
+  left: 50%;
+  -webkit-transform: translateX(-50%) rotateY(180deg); /* Safari and Chrome */
+  -moz-transform: translateX(-50%) rotateY(180deg); /* Firefox */
+  -ms-transform: translateX(-50%) rotateY(180deg); /* IE */
+  transform: translateX(-50%) rotateY(180deg); /* Good browsers */
+}
+
+#photo-controls .control {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background-color: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.5);
+  color: rgba(255,255,255,0.5);
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 50px;
+}
+
+#photo-controls .control:hover {
+  background-color: rgba(255,255,255,0.33);
+}
+
+#photo-controls #ctrl-up
+{
+  top: -140px;
+  left: -25px;
+}
+
+#photo-controls #ctrl-right
+{
+  top: -25px;
+  right: -125px;
+}
+
+#photo-controls #ctrl-down
+{
+  bottom: -140px;
+  left: -25px;
+}
+
+#photo-controls #ctrl-left
+{
+  bottom: -25px;
+  left: -125px;
+}
+
+#photo-controls #ctrl-ccw
+{
+  bottom: -175px;
+  left: -125px;
+}
+
+#photo-controls #ctrl-cw
+{
+  bottom: -175px;
+  right: -125px;
+}
+
+#photo-controls #ctrl-inc
+{
+  top: -175px;
+  right: -125px;
+}
+
+#photo-controls #ctrl-dec
+{
+  top: -175px;
+  left: -125px;
+}
+
+  </style>
+  <script src="https://code.jquery.com/jquery-1.12.4.min.js" integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
+</head>
+<body class="fillheight">
+
+  <div class="header">
+    <h3 class="text-center">Canvas Photo</h3>
+  </div>
+
+  <div class="content">
+
+    <p class="text-center">Manipulate photos using HTML5 features</p>
+
+    <form class="form">
+
+      <div class="step-1">
+        <!--div class="form-group">
+          <input class="input-hidden -js-source-img" id="input-camera" type="file" capture="camera" accept="image/*">
+          <label for="input-camera" class="btn-block text-center">+ Camera</label>
+        </div-->
+        <div class="form-group">
+          <input class="input-hidden -js-source-img" id="input-file" type="file" accept="image/jpeg">
+          <label id="addphoto" for="input-file" class="btn-block text-center">+ Photo</label>
+          <a id="reset" class="btn-block text-center" style="display:none;">&#9747; Reset</a>
+        </div>
+
+        <div class="container-img">
+          <canvas class="canvas-img" id="canvas-img"></canvas>
+          <div class="canvas-img abs-topleft fullwidth">
+            <video class="video-feed abs-topleft h-flip-centre" id="video-img" style="display:none;" autoplay></video>
+          </div>
+          <div id="guide-img" class="guide-img" style="background-image:url('img/imageguide.png');"></div>
+          <div class="step-2 abs-deadcentre photo-controls" id="photo-controls" style="display:none;">
+            <div class="control ticker dec" for="offy-img" id="ctrl-up">&uarr;</div>
+            <div class="control ticker inc" for="offx-img" id="ctrl-right">&rarr;</div>
+            <div class="control ticker inc" for="offy-img" id="ctrl-down">&darr;</div>
+            <div class="control ticker dec" for="offx-img" id="ctrl-left">&larr;</div>
+            <div class="control ticker inc" for="rotate-img" id="ctrl-cw">&#10558;</div>
+            <div class="control ticker dec" for="rotate-img" id="ctrl-ccw">&#10559;</div>
+            <div class="control ticker inc" for="scale-img" id="ctrl-inc">+</div>
+            <div class="control ticker dec" for="scale-img" id="ctrl-dec">-</div>
+          </div>
+        </div>
+
+        <span id="diag"></span>
+        <div>&nbsp;</div>
+
+        <div class="form-group">
+          <label for="rotate-img">Mask:</label>
+          <select id="mask-sel" name="mask-sel" value="">
+            <option value="guide">- select -</option>
+            <option value="vader">Darth</option>
+            <option value="kylor">Ren</option>
+            <option value="dredd">Judge</option>
+            <option value="vendt">Fawkes</option>
+            <option value="optms">Standard</option>
+            <option value="optmo">Attack</option>
+            <option value="stark">Stark</option>
+            <option value="storm">Storm</option>
+            <option value="chrom">Chrome</option>
+            <option value="roboc">Murphy</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="hide" style="display:none;">
+        <div class="form-group">
+          <label for="scale-img">Scale:</label>
+          <input class="step-ticker" id="scale-img" name="scale-img" size="7" value="1.0" step="0.01">
+          <button class="ticker dec" for="scale-img">-</button>
+          <button class="ticker inc" for="scale-img">+</button>
+        </div>
+
+        <div class="form-group">
+          <label for="offx-img">X offset:</label>
+          <input class="step-ticker" id="offx-img" name="offx-img" size="7" value="0" step="1">
+          <button class="ticker dec" for="offx-img">&larr;</button>
+          <button class="ticker inc" for="offx-img">&rarr;</button>
+        </div>
+
+        <div class="form-group">
+          <label for="offy-img">Y offset:</label>
+          <input class="step-ticker" id="offy-img" name="offy-img" size="7" value="0" step="1">
+          <button class="ticker dec" for="offy-img">&uarr;</button>
+          <button class="ticker inc" for="offy-img">&darr;</button>
+        </div>
+
+        <div class="form-group">
+          <label for="rotate-img">Rotate:</label>
+          <input class="step-ticker" id="rotate-img" name="rotate-img" size="7" value="0" step="1">&deg;
+          <button class="ticker dec" for="rotate-img"><span style="display:inline-block; transform:rotate(-30deg);">&#8634;</span></button>
+          <button class="ticker inc" for="rotate-img"><span style="display:inline-block; transform:rotate(30deg);">&#8635;</span></button>
+        </div>
+
+      </div>
+
+      <div class="step-3" style="display:none;">
+        <div>&nbsp;</div>
+        <a class="btn-block text-center" id="save-img" download="canvasphoto.jpg" target="_blank">&dArr; Save</a>
+        <div>&nbsp;</div>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="footer">
+    <h6 class="text-center faded">Copyright &copy; 2017 Mirum</h6>
+  </div>
+
+  <div class="hide" id="element-placeholder">
+    <img id="uploaded-img">
+  </div>
+
+  <div class="preload-img" id="preload-placeholder">
+    <img id="guide" src="img/imageguide.png" />
+    <img id="vader" src="img/maska.png" />
+    <img id="kylor" src="img/maskr.png" />
+    <img id="dredd" src="img/maskd.png" />
+    <img id="vendt" src="img/maskv.png" />
+    <img id="optms" src="img/masks.png" />
+    <img id="optmo" src="img/masko.png" />
+    <img id="stark" src="img/maskt.png" />
+    <img id="chrom" src="img/maskg.png" />
+    <img id="storm" src="img/maskm.png" />
+    <img id="roboc" src="img/maskx.png" />
+  </div>
+
+  <script>
+/* https://www.html5rocks.com/en/tutorials/file/dndfiles/ */
+// Check for the various File API support.
+if (!window.File || !window.FileReader || !window.FileList || !window.Blob) {
+  alert ('Your browser does not fully support the functions required to run this application.');
+  exit ();
+}
+
+$.fn.tickerWireUp = function (options) {
+  var input = this;
+  var settings = $.extend ({}, options);
+  var step = parseFloat ($(input).attr ('step'));
+  var ticker = $('.ticker[for="' + $(input).attr ('id') + '"]');
+  var inputval;
+  $(ticker).each (function (index, item) {
+    $(item).on ("click.ticker", function (clickevent) {
+      clickevent.preventDefault ();
+      inputval = parseFloat ($(input).val ());
+      if ($(item).hasClass ("dec")) { inputval -= step; }
+      if ($(item).hasClass ("inc")) { inputval += step; }
+      $(input).val (inputval);
+      $(input).trigger ("change.updateImg");
+    });
+  });
+};
+
+$.fn.styleHide = function (options) {
+  var element = this;
+  var settings = $.extend ({}, options);
+  $(element).css ({ 'display': "none", });
+};
+
+$.fn.styleUnhide = function (options) {
+  var element = this;
+  var settings = $.extend ({}, options);
+  $(element).css ({ 'display': "", });
+};
+
+/* use getUserMedia for browsers that support it */
+function userMedia () {
+  return navigator.getUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia || null;
+}
+
+function startLiveVideoFeed ()
+{
+  if (userMedia () == null) { return false; }
+
+  navigator.getUserMedia (
+  // Constraints
+  {
+    video: true,
+    audio: false,
+  },
+
+  // Success Callback
+  function (localMediaStream) {
+    // Get a reference to the video element on the page.
+    var vid = document.getElementById ('video-img');
+
+    // Create an object URL for the video stream and use this 
+    // to set the video source.
+    vid.src = window.URL.createObjectURL (localMediaStream);
+    showVideo ();
+    window.stream = localMediaStream;
+  },
+
+  // Error Callback
+  function (err) {
+    // Log the error to the console.
+    alert ('The following error occurred when trying to use getUserMedia: ' + err.name + ", " + err.message);
+  }
+  );
+}
+
+function stopLiveVideoFeed ()
+{
+  if (window.stream !== undefined)
+  {
+    window.stream.getVideoTracks()[0].stop();
+  }
+}
+
+function showVideo ()
+{
+  $('#video-img').styleUnhide ();
+}
+
+function hideVideo ()
+{
+  $('#video-img').styleHide ();
+}
+
+/* http://stackoverflow.com/questions/6198771/drawing-image-in-canvas-at-an-angle-without-rotating-the-canvas */
+function canvasifyImage (image, framecanvas)
+{
+  var firstLoad = ($('#scale-img').attr ('load') == "1") ? true : false;
+  var scale;
+
+  var offx = parseInt ($('#offx-img').val ());
+  var offy = parseInt ($('#offy-img').val ());
+  var angle = parseFloat ($('#rotate-img').val ());
+  var imgrotate = parseInt ($('#uploaded-img').attr ('rotate'));
+
+  /* set scale to fit image */
+  if (firstLoad === true)
+  {
+    if (imgrotate == 0 || imgrotate == 180) scale = framecanvas.height / image.height;
+    else { scale = framecanvas.width / image.height; }
+    $('#scale-img').attr ({ 'load': "", });
+    $('#scale-img').val (scale);
+    $('#label-scale').html (scale);
+  }
+  else
+  {
+    scale = parseFloat ($('#scale-img').val ());
+  }
+
+  var imageCanvas = document.createElement ('canvas');
+  imageCanvas.width = (imgrotate == 0 || imgrotate == 180) ? image.width * scale : image.height * scale;
+  imageCanvas.height = (imgrotate == 0 || imgrotate == 180) ? image.height * scale : image.width * scale;
+  var imageContext = imageCanvas.getContext ('2d');
+
+  if (imgrotate !== 0)
+  {
+    imageContext.save ();
+    imageContext.translate (imageCanvas.width / 2, imageCanvas.height / 2);
+    imageContext.rotate (imgrotate * Math.PI / 180);
+
+    if (imgrotate !== 180)
+    {
+      imageContext.translate (imageCanvas.height / -2, imageCanvas.width / -2);
+      imageContext.drawImage (image, 0, 0, image.width, image.height, 0, 0, imageCanvas.height, imageCanvas.width);
+    }
+    else
+    {
+      imageContext.translate (imageCanvas.width / -2, imageCanvas.height / -2);
+      imageContext.drawImage (image, 0, 0, image.width, image.height, 0, 0, imageCanvas.width, imageCanvas.height);
+    }
+    
+    imageContext.restore ();
+  }
+  else
+  {
+    imageContext.drawImage (image, 0, 0, image.width, image.height, 0, 0, imageCanvas.width, imageCanvas.height);
+  }
+
+  // imageContext.strokeStyle = "#f00";
+  // imageContext.strokeRect (0, 0, imageCanvas.width, imageCanvas.height);
+
+  var offscreenCanvas = document.createElement ('canvas');
+  var offscreenCtx = offscreenCanvas.getContext ('2d');
+  var size = Math.max (imageCanvas.width, imageCanvas.height);
+  offscreenCanvas.width = size * 1.33333;
+  offscreenCanvas.height = size * 1.33333;
+  offscreenCtx.save ();
+  offscreenCtx.translate (size * 1.33333 / 2 + offx, size * 1.33333 / 2 + offy);
+  offscreenCtx.rotate (angle * Math.PI / 180);
+  offscreenCtx.drawImage (imageCanvas, -(imageCanvas.width / 2), -(imageCanvas.height / 2));
+  offscreenCtx.restore ();
+
+  return offscreenCanvas;
+}
+
+function updateDownload ()
+{
+  var canvas = document.getElementById ('canvas-img');
+  var dataUrl = canvas.toDataURL ('image/jpeg');
+  $('#save-img').attr ({ 'href':dataUrl, });
+}
+
+function drawMaskOnCanvas ()
+{
+  var val = $('#mask-sel').val ();
+  if (val != null)
+  {
+    var mask = document.getElementById (val);
+    var canvas = document.getElementById ('canvas-img');
+    var context = canvas.getContext ('2d');
+    if (mask.width == 0 || mask.height == 0)
+    {
+      alert ("PROBLEM: mask image not loaded");
+    }
+    else
+    {
+      context.drawImage (mask, 0, 0, mask.width, mask.height, 0, 0, canvas.width, canvas.height);
+      updateDownload ();
+    }
+  }
+}
+
+function clearCanvas ()
+{
+  var canvas = document.getElementById ('canvas-img');
+  var context = canvas.getContext ('2d');
+  context.clearRect (0, 0, canvas.width, canvas.height);
+}
+
+function drawImageOnCanvas ()
+{
+  clearCanvas ();
+  var canvas = document.getElementById ('canvas-img');
+  var img = document.getElementById ('uploaded-img');
+  var image = canvasifyImage (img, canvas);
+  var context = canvas.getContext ('2d');
+  context.save ();
+  context.translate (canvas.width / 2, canvas.height / 2);
+  ix = (image.width) / -2;
+  iy = (image.width) / -2;
+  context.drawImage (image, ix, iy);
+  context.restore ();
+  updateDownload ();
+}
+
+function hidePhotoButton ()
+{
+  $('#addphoto').styleHide ();
+}
+
+function showPhotoButton ()
+{
+  $('#addphoto').styleUnhide ();
+}
+
+function showReset ()
+{
+  $('#reset').styleUnhide ();
+}
+
+function hideReset ()
+{
+  $('#reset').styleHide ();
+}
+
+/* http://stackoverflow.com/questions/7584794/accessing-jpeg-exif-rotation-data-in-javascript-on-the-client-side */
+function getOrientation (file, callback) 
+{
+  var reader = new FileReader ();
+  reader.onload = function (readevent) 
+  {
+    var view = new DataView (readevent.target.result);
+    if (view.getUint16 (0, false) != 0xFFD8) { return callback(-2); }
+    var length = view.byteLength, offset = 2;
+    while (offset < length) 
+    {
+      var marker = view.getUint16(offset, false);
+      offset += 2;
+      if (marker == 0xFFE1) 
+      {
+        if (view.getUint32(offset += 2, false) != 0x45786966) { return callback (-1); }
+        var little = view.getUint16 (offset += 6, false) == 0x4949;
+        offset += view.getUint32 (offset + 4, little);
+        var tags = view.getUint16 (offset, little);
+        offset += 2;
+        for (var i = 0; i < tags; i++)
+        {
+          if (view.getUint16 (offset + (i * 12), little) == 0x0112)
+          {
+            return callback(view.getUint16(offset + (i * 12) + 8, little));
+          }
+        }
+      }
+      else if ((marker & 0xFF00) != 0xFF00) { break; }
+      else { offset += view.getUint16(offset, false); }
+    }
+    return callback (-1);
+  };
+
+  reader.readAsArrayBuffer (file);
+}
+
+
+function handleFileSelect (evt) {
+  var files = evt.target.files;
+
+  for (var i = 0, f; f = files[i]; i++) {
+    // Only process image files.
+    if (!f.type.match('image.*')) {
+      alert ("Please select only images.");
+      continue;
+    }
+
+    var reader = new FileReader ();
+
+    reader.onload = (function (theFile) {
+      return function (event) {
+        // Render thumbnail.
+        var img = document.getElementById ('uploaded-img');
+        img.src = event.target.result;
+        getOrientation (files[0], function (orientation) {
+          $('#uploaded-img').attr ({ 'orientation': orientation, });
+          switch (orientation)
+          {
+            case -1:
+            case 1:
+            default:
+              $('#uploaded-img').attr ({ 'rotate': "0", });
+              break;
+
+            case 3:
+              $('#uploaded-img').attr ({ 'rotate': "180", });
+              break;
+
+            case 6:
+              $('#uploaded-img').attr ({ 'rotate': "90", });
+              break;
+
+            case 8:
+              $('#uploaded-img').attr ({ 'rotate': "-90", });
+              break;
+          }
+          $('#label-ori').html (orientation);
+        });
+
+        setTimeout (function () {
+          clearFields ();
+          showguide ();
+          stopLiveVideoFeed ();
+          hideVideo ();
+          hidePhotoButton ();
+          showReset ();
+          drawImageOnCanvas ();
+        }, 999);
+        $('.step-2').css ({ 'display': "", });
+        $('.step-3').css ({ 'display': "", });
+        setCanvasSize ();
+      };
+    })(f);
+
+    reader.readAsDataURL(f);
+  }
+}
+
+function setCanvasSize ()
+{
+  var width = $('.container-img').innerWidth ();
+  // var height = width * 16 / 9;
+  var height = width * 4 / 3;
+  $('.canvas-img').attr ({
+    'width': width,
+    'height': height,
+  });
+}
+
+function drawVideoOnCanvas ()
+{
+  clearCanvas ();
+  var video = document.getElementById ('video-img');
+  var canvas = document.getElementById ('canvas-img');
+  var context = canvas.getContext ('2d');
+  var ratio = video.videoHeight / canvas.height;
+  var startx = (video.videoWidth / ratio - canvas.width) / -2;
+  context.drawImage (video, 0, 0, video.videoWidth, video.videoHeight, startx, 0, video.videoWidth / ratio, canvas.height);
+  updateDownload ();
+}
+
+function setVideoSize ()
+{
+  var width = $('.container-img').innerWidth ();
+  // var height = width * 16 / 9;
+  var height = width * 4 / 3;
+  $('#video-img').attr ({ 
+    'height': height,
+  });
+}
+
+function hideguide ()
+{
+  $('#guide-img').styleHide ();
+}
+
+function showguide ()
+{
+  $('#guide-img').styleUnhide ();
+}
+
+function showMask ()
+{
+  var maskfile;
+  var maskid = $('#mask-sel').val ();
+  if (maskid === "")
+  {
+    maskfile = "img/imageguide.png";
+  }
+  else
+  {
+    maskfile = $('img#' + maskid).attr ('src');
+  }
+
+  $('#guide-img').css ({ 'background-image': "url('" + maskfile + "')", });
+}
+
+function updateCanvas ()
+{
+  if ($('#mask-sel').val () == "")
+  {
+    showguide ();
+  }
+
+  drawImageOnCanvas ();
+  drawMaskOnCanvas ();
+}
+
+function clearUploadedImg ()
+{
+  $('#uploaded-img').attr ({ 'src': null, });
+}
+
+function clearFields ()
+{
+  $('#scale-img').val ("1.0");
+  $('#scale-img').attr ({ 'load': "1", });
+  $('#offx-img').val ("0");
+  $('#offy-img').val ("0");
+  $('#rotate-img').val ("0");
+  $('#mask-sel').val ("");
+  $('#input-file').val ("");
+}
+
+
+/* event listeners */
+$('#reset').on ("click.reset", function (clickevent) {
+  clearFields ();
+  clearCanvas ();
+  hideReset ();
+  clearUploadedImg ();
+  showPhotoButton ();
+  showVideo ();
+  startLiveVideoFeed ();
+  $('.step-2').hide ();
+});
+
+$(window).on ("load.setCanvasSize", function () { 
+  setCanvasSize ();
+  setVideoSize ();
+})
+
+$(window).on ("resize.redrawCanvas", function () {
+  setCanvasSize ();
+  setVideoSize ();
+  drawImageOnCanvas ();
+  drawMaskOnCanvas ();
+});
+
+$('#scale-img').on ("keyup.updateImg change.updateImg", function () {
+  if (window.scaleTimeout !== undefined) { clearTimeout (window.scaleTimeout); }
+  window.scaleTimeout = setTimeout (function () {
+    updateCanvas ();
+  }, window.updateDelay);
+});
+
+$('#offx-img').on ("keyup.updateImg change.updateImg", function () {
+  if (window.offxTimeout !== undefined) { clearTimeout (window.offxTimeout); }
+  window.offxTimeout = setTimeout (function () {
+    updateCanvas ();
+  }, window.updateDelay);
+});
+
+$('#offy-img').on ("keyup.updateImg change.updateImg", function () {
+  if (window.offyTimeout !== undefined) { clearTimeout (window.offyTimeout); }
+  window.offyTimeout = setTimeout (function () {
+    updateCanvas ();
+  }, window.updateDelay);
+});
+
+$('#rotate-img').on ("keyup.updateImg change.updateImg", function () {
+  if (window.rotateTimeout !== undefined) { clearTimeout (window.rotateTimeout); }
+  window.rotateTimeout = setTimeout (function () {
+    updateCanvas ();
+  }, window.updateDelay);
+});
+
+$('.step-ticker').each (function (index, item) { $(item).tickerWireUp (); });
+
+$('#mask-sel').on ("change.maskSel", function () {
+  showguide ();
+  showMask ();
+  drawImageOnCanvas ();
+
+  if ($('#mask-sel').val () === "")
+  {
+    $('.step-3').styleHide ();
+  }
+  else
+  {
+    $('.step-3').styleUnhide ();
+  }
+});
+
+$('#save-img').on ("click.saveImg", function (clickevent) {
+  if ($('#video-img').css ('display') !== "none")
+  {
+    drawVideoOnCanvas ();
+  }
+  drawMaskOnCanvas ();
+});
+
+window.updateDelay = 333;
+
+document.getElementById ('input-file').addEventListener ('change', handleFileSelect, false);
+
+startLiveVideoFeed ();
+
+</script>
+
+</body>
+</html>
