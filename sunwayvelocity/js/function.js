@@ -38,9 +38,9 @@ function canvasifyImage (image, framecanvas)
   var angle = 0;
   var imgrotate = parseInt ($('#uploaded-img').attr ('rotate'));
 
-  var short_end = Math.min (image.width, image.height);
+  var measure_end = Math.max (image.width, image.height);
 
-  scale = framecanvas.height / short_end;
+  scale = framecanvas.height / measure_end;
 
   var imageCanvas = document.createElement ('canvas');
   imageCanvas.width = (imgrotate == 0 || imgrotate == 180) ? image.width * scale : image.height * scale;
@@ -218,7 +218,7 @@ function handleFileSelect (evt) {
 
         setTimeout (function () {
           drawImageOnCanvas ();
-          $('.wrap_upload-img').addClass ("hide");
+          $('.wrap_upload-img').addClass ("invisible");
         }, 999);
         setCanvasSize ();
       };

@@ -201,3 +201,8 @@ img.btn-save {
 {
   display: none !important;
 }
+
+.invisible
+{
+  opacity: 0;
+}
