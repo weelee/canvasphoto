@@ -89,7 +89,6 @@ input
 .container-img
 {
   position: relative;
-  display: table;
   margin: 10px auto;
   overflow: hidden;
   width: 65vw;
@@ -104,13 +103,21 @@ input
   background: linear-gradient(#021a2c, #042841); /* Standard syntax */
 }
 
+#canvas-img
+{
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
 .wrap_upload-img {
   text-align: center;
   color: #ffffff;
   font-size: 15px;
   letter-spacing: 1.5px;
-  display: table-cell;
-  vertical-align: middle;
+  position: relative;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .wrap_upload-img img {

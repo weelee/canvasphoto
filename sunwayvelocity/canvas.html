@@ -24,34 +24,35 @@
       <img src="img/title_upload.png" />
     </div>
 
-    <label for="input-file">
-      <div class="container-img">
-        <div class="wrap_upload-img">
+    <div class="container-img">
+      <canvas id="canvas-img"></canvas>
+      <div class="wrap_upload-img">
+        <label for="input-file">
           <img src="img/btn_upload.png" />
           <br />
           <span>Tap to upload</span>
-        </div>
+        </label>
       </div>
-    </label>
+    </div>
 
     <input class="input-hidden -js-source-img" id="input-file" type="file" accept="image/jpeg">
 
     <div class="wrap_mask-sel">
-          <label for="mask-sel">Select your favourite ranger</label>
-          <div class="img_mask-sel" id="mask-sel" name="mask-sel" value="">
-            <img value="mask_pink" src="img/color_pink.png" />
-            <img value="mask_black" src="img/color_black.png" />
-            <img value="mask_red" src="img/color_red.png" />
-            <img value="mask_blue" src="img/color_blue.png" />
-            <img value="mask_yellow" src="img/color_yellow.png" />
-          </div>
-     </div>
-
-     <div class="wrap_btn-save">
-        <a id="save-img" target="_blank">
-            <img class="btn-save" src="img/btn_save.png" />
-        </a>
+      <label for="mask-sel">Select your favourite ranger</label>
+      <div class="img_mask-sel" id="mask-sel" sel="">
+        <img class="mask-item" data-val="mask_pink" src="img/color_pink.png" />
+        <img class="mask-item" data-val="mask_black" src="img/color_black.png" />
+        <img class="mask-item" data-val="mask_red" src="img/color_red.png" />
+        <img class="mask-item" data-val="mask_blue" src="img/color_blue.png" />
+        <img class="mask-item" data-val="mask_yellow" src="img/color_yellow.png" />
       </div>
+    </div>
+
+    <div class="wrap_btn-save">
+      <a id="save-img" target="_blank" download="profile.jpg" >
+        <img class="btn-save" src="img/btn_save.png" />
+      </a>
+    </div>
 
   </div> <!-- end content -->
 
@@ -67,6 +68,9 @@
     </div>
   </div>
 
+  <div class="hide" id="element-placeholder">
+    <img id="uploaded-img">
+  </div>
 
   <div class="preload-img" id="preload-placeholder" style="display:none;">
     <img id="mask_black" src="img/mask_black.png" />
