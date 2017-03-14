@@ -18,14 +18,14 @@
     <img class="right" src="img/logo_sunwayvelocity.png" />
   </div>
 
-  <div class="content">
+  <div class="content main">
 
     <div class="title">
       <img src="img/title_upload.png" />
     </div>
 
     <div class="container-img">
-      <canvas id="canvas-img" width="1280" height="1280"></canvas>
+      <canvas id="canvas-img" width="1024" height="1024"></canvas>
       <div class="wrap_upload-img">
         <label for="input-file">
           <img src="img/btn_upload.png" />
@@ -39,20 +39,39 @@
 
     <div class="wrap_mask-sel">
       <label for="mask-sel">Select your favourite ranger</label>
-      <div class="img_mask-sel" id="mask-sel" sel="">
-        <button class="mask-item" data-val="mask_pink"><img src="img/color_pink.png" /></button>
-        <button class="mask-item" data-val="mask_black"><img src="img/color_black.png" /></button>
-        <button class="mask-item" data-val="mask_red"><img src="img/color_red.png" /></button>
-        <button class="mask-item" data-val="mask_blue"><img src="img/color_blue.png" /></button>
-        <button class="mask-item" data-val="mask_yellow"><img src="img/color_yellow.png" /></button>
+      <div class="img_mask-sel" id="mask-sel" sel="" bolt="" hex="">
+        <button class="mask-item" data-sel="mask_pink" data-bolt="bolt_pink" data-hex="#ec2e93">
+          <img class="normal" src="img/color_pink.png" />
+          <img class="glow hide" src="img/color_pink_glow.png" />
+        </button>
+        <button class="mask-item" data-sel="mask_black" data-bolt="bolt_black" data-hex="#ffffff">
+          <img class="normal" src="img/color_black.png" />
+          <img class="glow hide" src="img/color_black_glow.png" />
+        </button>
+        <button class="mask-item" data-sel="mask_red" data-bolt="bolt_red" data-hex="#ff1e19">
+          <img class="normal" src="img/color_red.png" />
+          <img class="glow hide" src="img/color_red_glow.png" />
+        </button>
+        <button class="mask-item" data-sel="mask_blue" data-bolt="bolt_blue" data-hex="#4a6cd3">
+          <img class="normal" src="img/color_blue.png" />
+          <img class="glow hide" src="img/color_blue_glow.png" />
+        </button>
+        <button class="mask-item" data-sel="mask_yellow" data-bolt="bolt_yellow" data-hex="#fff413">
+          <img class="normal" src="img/color_yellow.png" />
+          <img class="glow hide" src="img/color_yellow_glow.png" />
+        </button>
       </div>
     </div>
 
     <div class="wrap_btn-save">
-      <a id="save-img" target="_blank" download="profile.jpg" >
+      <input class="input-name" name="input-name" id="input-name" placeholder="insert your name" maxlength="10"></input>
+      <a id="save-img" target="_blank" download="powerangerprofile.jpg" >
         <img class="btn-save" src="img/btn_save.png" />
       </a>
+      <div class="input-notice">10 characters max</div>
     </div>
+
+    <div>&nbsp;</div>
 
   </div> <!-- end content -->
 
@@ -78,6 +97,13 @@
     <img id="mask_pink" src="img/mask_pink.png" />
     <img id="mask_red" src="img/mask_red.png" />
     <img id="mask_yellow" src="img/mask_yellow.png" />
+    <img id="logo_tm" src="img/logo_bolt.png" />
+    <img id="bolt_black" src="img/bolt_black.png" />
+    <img id="bolt_blue" src="img/bolt_blue.png" />
+    <img id="bolt_pink" src="img/bolt_pink.png" />
+    <img id="bolt_red" src="img/bolt_red.png" />
+    <img id="bolt_yellow" src="img/bolt_yellow.png" />
+    <div class="preload-text">Sunway Velocity Power Rangers</div>
   </div>
 
   <script src="js/function.js"></script>
