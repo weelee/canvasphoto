@@ -203,15 +203,21 @@ function listen_mask_sel ()
       mask_btn_update (item);
       drawImageOnCanvas ();
       drawMaskOnCanvas ();
+      writeTextOnCanvas ();
     });
   });
 }
 /* /listen_mask_sel */
 
-function writeTextOnCanvas (text)
+function writeTextOnCanvas ()
 {
   if ($('#uploaded-img').attr ('dirty') !== "1") { return; }
-  
+  if ($('#mask-sel').attr ('mask') == "") { return; }
+
+  var input = $('#input-name');
+  var text = $(input).val ();
+  if (text == "") { return; }
+
   var margin = 30;
   var fontsize = 48;
 
@@ -266,12 +272,7 @@ function listen_name_input ()
   $(input).on ("change.changeName keyup.changeName", function () {
     if (window.inputTimeout !== undefined) { clearTimeout (window.inputTimeout); }
     window.inputTimeout = setTimeout (function () {
-      var inputval = $(input).attr ('entered');
-      if (inputval !== $(input).val () && $('#mask-sel').attr ('hex') !== "")
-      {
-        $(input).attr ({ 'entered': $(input).val (), });
-        writeTextOnCanvas ($(input).val ());
-      }
+      writeTextOnCanvas ();
     }, delay);
   });
 }
