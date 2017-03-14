@@ -38,7 +38,7 @@ function canvasifyImage (image, framecanvas)
   var angle = 0;
   var imgrotate = parseInt ($('#uploaded-img').attr ('rotate'));
 
-  var measure_end = Math.max (image.width, image.height);
+  var measure_end = Math.min (image.width, image.height);
 
   scale = framecanvas.height / measure_end;
 
@@ -111,6 +111,7 @@ function drawMaskOnCanvas ()
     var mask = document.getElementById (val);
     var canvas = document.getElementById ('canvas-img');
     var context = canvas.getContext ('2d');
+    context.globalCompositeOperation = "multiply";
     if (mask.width == 0 || mask.height == 0)
     {
       alert ("PROBLEM: mask image not loaded");
@@ -131,6 +132,7 @@ function listen_mask_sel ()
       $('#mask-sel').attr ({
         'sel': $(item).attr ('data-val'),
       });
+      drawImageOnCanvas ();
       drawMaskOnCanvas ();
     });
   });
@@ -219,8 +221,8 @@ function handleFileSelect (evt) {
         setTimeout (function () {
           drawImageOnCanvas ();
           $('.wrap_upload-img').addClass ("invisible");
-        }, 999);
-        setCanvasSize ();
+        }, 333);
+        // setCanvasSize ();
       };
     })(f);
 

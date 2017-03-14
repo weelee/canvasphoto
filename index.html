@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Sunway Velocity</title>
+  <title>Sunway Velocity &mdash; Power Rangers</title>
   <meta name="MobileOptimized" content="width" />
   <meta name="HandheldFriendly" content="true" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,7 +25,7 @@
     </div>
 
     <div class="container-img">
-      <canvas id="canvas-img"></canvas>
+      <canvas id="canvas-img" width="1280" height="1280"></canvas>
       <div class="wrap_upload-img">
         <label for="input-file">
           <img src="img/btn_upload.png" />
@@ -40,11 +40,11 @@
     <div class="wrap_mask-sel">
       <label for="mask-sel">Select your favourite ranger</label>
       <div class="img_mask-sel" id="mask-sel" sel="">
-        <img class="mask-item" data-val="mask_pink" src="img/color_pink.png" />
-        <img class="mask-item" data-val="mask_black" src="img/color_black.png" />
-        <img class="mask-item" data-val="mask_red" src="img/color_red.png" />
-        <img class="mask-item" data-val="mask_blue" src="img/color_blue.png" />
-        <img class="mask-item" data-val="mask_yellow" src="img/color_yellow.png" />
+        <button class="mask-item" data-val="mask_pink"><img src="img/color_pink.png" /></button>
+        <button class="mask-item" data-val="mask_black"><img src="img/color_black.png" /></button>
+        <button class="mask-item" data-val="mask_red"><img src="img/color_red.png" /></button>
+        <button class="mask-item" data-val="mask_blue"><img src="img/color_blue.png" /></button>
+        <button class="mask-item" data-val="mask_yellow"><img src="img/color_yellow.png" /></button>
       </div>
     </div>
 
@@ -57,12 +57,12 @@
   </div> <!-- end content -->
 
 
-  <div class="shiny">
-    <img src="img/element_shiny.png" />
-  </div>
-
   <div class="footer">
-    <div class="right">
+    <div class="shiny">
+      <img src="img/element_shiny.png" />
+    </div>
+    <img src="img/bg_footer.jpg">
+    <div class="abs right">
       <img src="img/logo_footer.png" />
       <p>on <span>17th - 26th March!</span></p>
     </div>
@@ -72,7 +72,7 @@
     <img id="uploaded-img">
   </div>
 
-  <div class="preload-img" id="preload-placeholder" style="display:none;">
+  <div class="preload-img" id="preload-placeholder">
     <img id="mask_black" src="img/mask_black.png" />
     <img id="mask_blue" src="img/mask_blue.png" />
     <img id="mask_pink" src="img/mask_pink.png" />
@@ -81,5 +81,6 @@
   </div>
 
   <script src="js/function.js"></script>
+  <script src="js/ga.js"></script>
 </body>
 </html>
