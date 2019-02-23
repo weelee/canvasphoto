@@ -312,6 +312,8 @@ input
             <option value="storm">Storm</option>
             <option value="chrom">Chrome</option>
             <option value="roboc">Murphy</option>
+            <option value="spider">Spidey</option>
+            <option value="kryptobat">Batman</option>
           </select>
         </div>
 
@@ -377,6 +379,8 @@ input
     <img id="chrom" src="img/maskg.png" />
     <img id="storm" src="img/maskm.png" />
     <img id="roboc" src="img/maskx.png" />
+    <img id="spider" src="img/maskp.png" />
+    <img id="kryptobat" src="img/maskb.png" />
   </div>
 
   <script>
@@ -426,31 +430,17 @@ function startLiveVideoFeed ()
 {
   if (userMedia () == null) { return false; }
 
-  navigator.getUserMedia (
+  navigator.mediaDevices.getUserMedia (
   // Constraints
   {
     video: true,
     audio: false,
-  },
-
-  // Success Callback
-  function (localMediaStream) {
-    // Get a reference to the video element on the page.
+  }).then ((localMediaStream) => { 
     var vid = document.getElementById ('video-img');
-
-    // Create an object URL for the video stream and use this 
-    // to set the video source.
-    vid.src = window.URL.createObjectURL (localMediaStream);
+    vid.srcObject = localMediaStream;
     showVideo ();
     window.stream = localMediaStream;
-  },
-
-  // Error Callback
-  function (err) {
-    // Log the error to the console.
-    alert ('The following error occurred when trying to use getUserMedia: ' + err.name + ", " + err.message);
-  }
-  );
+  });
 }
 
 function stopLiveVideoFeed ()
@@ -538,7 +528,6 @@ function canvasifyImage (image, framecanvas)
   offscreenCtx.rotate (angle * Math.PI / 180);
   offscreenCtx.drawImage (imageCanvas, -(imageCanvas.width / 2), -(imageCanvas.height / 2));
   offscreenCtx.restore ();
-
   return offscreenCanvas;
 }
 
@@ -716,10 +705,18 @@ function setCanvasSize ()
   var width = $('.container-img').innerWidth ();
   // var height = width * 16 / 9;
   var height = width * 4 / 3;
-  $('.canvas-img').attr ({
-    'width': width,
-    'height': height,
-  });
+  $('.canvas-img').attr (
+    {
+      'width': width,
+      'height': height,
+    }
+  );
+  $('#uploaded-img').attr (
+    {
+      'width': width,
+      'height': height,
+    }
+  );
 }
 
 function drawVideoOnCanvas ()
